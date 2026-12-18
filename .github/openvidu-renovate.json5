@@ -1,0 +1,52 @@
+// Dependencies of OpenVidu/openvidu-golang-utils: which ones are updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file. The Renovate and
+// Dependabot apps of GitHub do not read it. Every dependency has one of these types, in
+// `dependencyDashboardCategory`:
+//
+//   1 production    ends inside an artifact that OpenVidu ships: this module is built into the
+//                   OpenVidu egress image
+//   2 manual        new versions are only reported: a person starts the update. None here
+//   3 development   everything else. New versions are merged on their own when the tests pass
+//
+// Major versions are only reported, whatever the type. A dependency that matches no rule has
+// no type, and the automation reports it.
+//
+// The last rule that matches a dependency wins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  postUpdateOptions: ["gomodTidy"],
+
+  packageRules: [
+    // --- Type 1 ---------------------------------------------------------------------------
+    {
+      description: "The libraries of the module",
+      matchManagers: ["gomod"],
+      matchDepTypes: ["require"],
+      dependencyDashboardCategory: "1 production",
+    },
+
+    // --- Type 3 ---------------------------------------------------------------------------
+    {
+      description: "The actions of the Test workflow",
+      matchManagers: ["github-actions"],
+      dependencyDashboardCategory: "3 development",
+    },
+
+    // --- Left out -------------------------------------------------------------------------
+    {
+      // The modules that use this one build it with their own Go. The Test workflow reads it
+      // from go.mod.
+      description: "The `go` line of go.mod: the oldest Go that the module supports, raised by hand",
+      matchManagers: ["gomod"],
+      matchDepTypes: ["golang"],
+      enabled: false,
+    },
+    {
+      description: "Labels of the GitHub runners, changed by hand",
+      matchDepTypes: ["github-runner"],
+      enabled: false,
+    },
+  ],
+}
